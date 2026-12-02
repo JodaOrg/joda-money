@@ -373,17 +373,19 @@ public final class CurrencyUnit implements Comparable<CurrencyUnit>, Serializabl
      */
     public static CurrencyUnit ofNumericCode(String numericCurrencyCode) {
         MoneyUtils.checkNotNull(numericCurrencyCode, "Currency code must not be null");
-        return switch (numericCurrencyCode.length()) {
-            case 1 -> ofNumericCode(numericCurrencyCode.charAt(0) - '0');
-            case 2 -> ofNumericCode(
-                                    (numericCurrencyCode.charAt(0) - '0') * 10 +
-                                            numericCurrencyCode.charAt(1) - '0');
-            case 3 -> ofNumericCode(
-                                    (numericCurrencyCode.charAt(0) - '0') * 100 +
-                                            (numericCurrencyCode.charAt(1) - '0') * 10 +
-                                            numericCurrencyCode.charAt(2) - '0');
-            default -> throw new IllegalCurrencyException("Unknown currency '" + numericCurrencyCode + '\'');
-        };
+        var len = numericCurrencyCode.length();
+        if (len < 1 || len > 3) {
+            throw new IllegalCurrencyException("Unknown currency '" + numericCurrencyCode + '\'');
+        }
+        var numericCode = 0;
+        for (var i = 0; i < len; i++) {
+            var ch = numericCurrencyCode.charAt(i);
+            if (ch < '0' || ch > '9') {
+                throw new IllegalCurrencyException("Unknown currency '" + numericCurrencyCode + '\'');
+            }
+            numericCode = numericCode * 10 + (ch - '0');
+        }
+        return ofNumericCode(numericCode);
     }
 
     /**
