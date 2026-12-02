@@ -336,6 +336,23 @@ class TestCurrencyUnit {
     }
 
     @Test
+    void test_factory_ofNumericCode_String_nonDigit() {
+        // characters outside '0'-'9' must not be treated as digits via char arithmetic,
+        // e.g. "7>0" previously mapped to numeric code 840 (USD)
+        assertThatExceptionOfType(IllegalCurrencyException.class)
+            .isThrownBy(() -> CurrencyUnit.ofNumericCode("7>0"))
+            .withMessage("Unknown currency '7>0'");
+    }
+
+    @Test
+    void test_factory_ofNumericCode_String_nonDigit2char() {
+        // e.g. "4;" previously mapped to numeric code 51 (AMD)
+        assertThatExceptionOfType(IllegalCurrencyException.class)
+            .isThrownBy(() -> CurrencyUnit.ofNumericCode("4;"))
+            .withMessage("Unknown currency '4;'");
+    }
+
+    @Test
     void test_factory_ofNumericCode_String_empty() {
         assertThatExceptionOfType(IllegalCurrencyException.class)
             .isThrownBy(() -> CurrencyUnit.ofNumericCode(""))
